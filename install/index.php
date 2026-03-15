@@ -8,16 +8,28 @@
  */
 declare(strict_types=1);
 
+// Language setup
+$lang = $_GET['lang'] ?? 'pl';
+$t = function($pl, $en) use ($lang) {
+    return $lang === 'en' ? $en : $pl;
+};
+
 // Block if already installed
 if (file_exists(__DIR__ . '/install.lock')) {
     http_response_code(403);
-    die('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Zablokowano</title>
+    $title = $t('Zablokowano', 'Blocked');
+    $h1 = $t('⛔ Instalator Zablokowany', '⛔ Installer Blocked');
+    $p1 = $t('AMXBans 2026 Premium jest już zainstalowany.', 'AMXBans 2026 Premium is already installed.');
+    $p2 = $t('Usuń plik <code>install.lock</code> aby ponownie uruchomić instalator.', 'Remove <code>install.lock</code> to run the installer again.');
+    $a1 = $t('← Wróć do panelu', '← Back to panel');
+    
+    die('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'.$title.'</title>
     <style>body{background:#0F172A;color:#F1F5F9;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;}
     .box{background:rgba(30,41,59,0.75);backdrop-filter:blur(20px);border:1px solid rgba(148,163,184,0.15);border-radius:24px;padding:60px;max-width:500px;}
     h1{color:#EF4444;margin-bottom:16px;} a{color:#3B82F6;}</style></head>
-    <body><div class="box"><h1>⛔ Instalator Zablokowany</h1>
-    <p>AMXBans 2026 Premium jest już zainstalowany.<br>Usuń plik <code>install.lock</code> aby ponownie uruchomić instalator.</p>
-    <br><a href="../index.php">← Wróć do panelu</a></div></body></html>');
+    <body><div class="box"><h1>'.$h1.'</h1>
+    <p>'.$p1.'<br>'.$p2.'</p>
+    <br><a href="../index.php">'.$a1.'</a></div></body></html>');
 }
 
 // Detect server requirements
@@ -32,12 +44,12 @@ $writableInstall = is_writable(__DIR__);
 $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
 ?>
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="<?= $lang ?>">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Instalator — AMXBans 2026 Premium</title>
+    <title><?= $t('Instalator', 'Installer') ?> — AMXBans 2026 Premium</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
@@ -603,11 +615,17 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
 
 <body>
 
+    <!-- Language Switcher -->
+    <div style="position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 10;">
+        <a href="?lang=pl" style="text-decoration: none; font-size: 20px; opacity: <?= $lang === 'pl' ? '1' : '0.5' ?>; transition: opacity 0.2s;">🇵🇱</a>
+        <a href="?lang=en" style="text-decoration: none; font-size: 20px; opacity: <?= $lang === 'en' ? '1' : '0.5' ?>; transition: opacity 0.2s;">🇬🇧</a>
+    </div>
+
     <div class="installer">
         <!-- Logo -->
         <div class="logo">
             <h1>AMX<span>Bans</span> 2026 Premium</h1>
-            <p>Kreator instalacji • PHP 8+ Update by wdominik.qp</p>
+            <p><?= $t('Kreator instalacji', 'Installation Wizard') ?> • PHP 8+ Update by wdominik.qp</p>
         </div>
 
         <!-- Stepper -->
@@ -642,104 +660,104 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
 
         <!-- ═══ STEP 1: Server Requirements ═══ -->
         <div class="step active" id="step-1">
-            <h2>Wymagania Serwera</h2>
-            <p class="subtitle">Weryfikacja kompatybilności z PHP 8+</p>
+            <h2><?= $t('Wymagania Serwera', 'Server Requirements') ?></h2>
+            <p class="subtitle"><?= $t('Weryfikacja kompatybilności z PHP 8+', 'Verification of PHP 8+ compatibility') ?></p>
 
             <div class="req-row <?= $phpOk ? '' : 'has-error' ?>">
-                <span class="label">Wersja PHP (min. 8.1)</span>
+                <span class="label"><?= $t('Wersja PHP (min. 8.1)', 'PHP Version (min. 8.1)') ?></span>
                 <span class="<?= $phpOk ? 'req-ok' : 'req-fail' ?>">
                     <?= $phpOk ? "✓ {$phpVersion}" : "✗ {$phpVersion}" ?>
                 </span>
             </div>
             <div class="req-row <?= $pdoOk ? '' : 'has-error' ?>">
-                <span class="label">Rozszerzenie PDO MySQL</span>
-                <span class="<?= $pdoOk ? 'req-ok' : 'req-fail' ?>"><?= $pdoOk ? '✓ Aktywne' : '✗ Brak' ?></span>
+                <span class="label"><?= $t('Rozszerzenie PDO MySQL', 'PDO MySQL Extension') ?></span>
+                <span class="<?= $pdoOk ? 'req-ok' : 'req-fail' ?>"><?= $pdoOk ? $t('✓ Aktywne', '✓ Active') : $t('✗ Brak', '✗ Missing') ?></span>
             </div>
             <div class="req-row">
-                <span class="label">Rozszerzenie GD (Captcha)</span>
+                <span class="label"><?= $t('Rozszerzenie GD (Captcha)', 'GD Extension (Captcha)') ?></span>
                 <span
-                    class="<?= $gdOk ? 'req-ok' : 'req-fail' ?>"><?= $gdOk ? '✓ Aktywne' : '✗ Brak (opcjonalne)' ?></span>
+                    class="<?= $gdOk ? 'req-ok' : 'req-fail' ?>"><?= $gdOk ? $t('✓ Aktywne', '✓ Active') : $t('✗ Brak (opcjonalne)', '✗ Missing (optional)') ?></span>
             </div>
             <div class="req-row">
-                <span class="label">BCMath / GMP (SteamID)</span>
+                <span class="label"><?= $t('BCMath / GMP (SteamID)', 'BCMath / GMP (SteamID)') ?></span>
                 <span
-                    class="<?= $bcmathOk ? 'req-ok' : 'req-fail' ?>"><?= $bcmathOk ? '✓ Aktywne' : '✗ Brak (opcjonalne)' ?></span>
+                    class="<?= $bcmathOk ? 'req-ok' : 'req-fail' ?>"><?= $bcmathOk ? $t('✓ Aktywne', '✓ Active') : $t('✗ Brak (opcjonalne)', '✗ Missing (optional)') ?></span>
             </div>
             <div class="req-row <?= $writableConfig ? '' : 'has-error' ?>">
-                <span class="label">Prawa zapisu (include/)</span>
+                <span class="label"><?= $t('Prawa zapisu (include/)', 'Write permissions (include/)') ?></span>
                 <span
-                    class="<?= $writableConfig ? 'req-ok' : 'req-fail' ?>"><?= $writableConfig ? '✓ Zapisywalne' : '✗ Brak uprawnień' ?></span>
+                    class="<?= $writableConfig ? 'req-ok' : 'req-fail' ?>"><?= $writableConfig ? $t('✓ Zapisywalne', '✓ Writable') : $t('✗ Brak uprawnień', '✗ No permissions') ?></span>
             </div>
 
             <div class="btn-row">
                 <button class="btn btn-primary" <?= $allRequirementsMet ? '' : 'disabled' ?> onclick="goTo(2)">
-                    <?= $allRequirementsMet ? 'Dalej →' : 'Wymagania niespełnione' ?>
+                    <?= $allRequirementsMet ? $t('Dalej →', 'Next →') : $t('Wymagania niespełnione', 'Requirements not met') ?>
                 </button>
             </div>
         </div>
 
         <!-- ═══ STEP 2: Database ═══ -->
         <div class="step" id="step-2">
-            <h2>Baza Danych</h2>
-            <p class="subtitle">Wprowadź dane dostępowe do serwera MySQL.</p>
+            <h2><?= $t('Baza Danych', 'Database') ?></h2>
+            <p class="subtitle"><?= $t('Wprowadź dane dostępowe do serwera MySQL.', 'Enter MySQL server credentials.') ?></p>
 
             <div class="form-group">
-                <label>Host serwera</label>
+                <label><?= $t('Host serwera', 'Server Host') ?></label>
                 <input type="text" class="form-control mono" id="db_host" value="localhost" autocomplete="off">
             </div>
 
             <div class="form-row">
                 <div class="form-group" style="flex:2">
-                    <label>Nazwa bazy danych</label>
+                    <label><?= $t('Nazwa bazy danych', 'Database Name') ?></label>
                     <input type="text" class="form-control mono" id="db_name" placeholder="amxbans" autocomplete="off">
                 </div>
                 <div class="form-group" style="flex:1">
-                    <label>Prefix tabel</label>
+                    <label><?= $t('Prefix tabel', 'Table Prefix') ?></label>
                     <input type="text" class="form-control mono" id="db_prefix" value="amx" autocomplete="off">
                 </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>Użytkownik</label>
+                    <label><?= $t('Użytkownik', 'User') ?></label>
                     <input type="text" class="form-control mono" id="db_user" autocomplete="off">
                 </div>
                 <div class="form-group">
-                    <label>Hasło</label>
+                    <label><?= $t('Hasło', 'Password') ?></label>
                     <input type="password" class="form-control mono" id="db_pass" autocomplete="new-password">
                 </div>
             </div>
 
             <button class="btn-test" id="testBtn" onclick="testConnection()">
-                🔌 Testuj połączenie
+                🔌 <?= $t('Testuj połączenie', 'Test Connection') ?>
             </button>
             <div class="status" id="dbStatus"></div>
 
             <div class="btn-row">
-                <button class="btn btn-ghost" onclick="goTo(1)">← Wstecz</button>
-                <button class="btn btn-primary" id="btnNext2" disabled onclick="goTo(3)">Dalej →</button>
+                <button class="btn btn-ghost" onclick="goTo(1)"><?= $t('← Wstecz', '← Back') ?></button>
+                <button class="btn btn-primary" id="btnNext2" disabled onclick="goTo(3)"><?= $t('Dalej →', 'Next →') ?></button>
             </div>
         </div>
 
         <!-- ═══ STEP 3: Head Admin ═══ -->
         <div class="step" id="step-3">
-            <h2>Konto Head Admina</h2>
-            <p class="subtitle">Utwórz główne konto zarządzające systemem.</p>
+            <h2><?= $t('Konto Head Admina', 'Head Admin Account') ?></h2>
+            <p class="subtitle"><?= $t('Utwórz główne konto zarządzające systemem.', 'Create the main system management account.') ?></p>
 
             <div class="form-group">
-                <label>Login (min. 3 znaki)</label>
+                <label><?= $t('Login (min. 3 znaki)', 'Login (min. 3 chars)') ?></label>
                 <input type="text" class="form-control" id="admin_login" placeholder="np. admin" autocomplete="off"
                     oninput="validateStep3()">
-                <div class="input-error" id="err-login">Login musi mieć minimum 3 znaki.</div>
+                <div class="input-error" id="err-login"><?= $t('Login musi mieć minimum 3 znaki.', 'Login must be at least 3 characters.') ?></div>
             </div>
 
             <div class="form-group">
-                <label>Hasło (min. 8 znaków)</label>
+                <label><?= $t('Hasło (min. 8 znaków)', 'Password (min. 8 chars)') ?></label>
                 <div class="input-wrap">
                     <input type="password" class="form-control" id="admin_pass" autocomplete="new-password"
                         oninput="validateStep3()">
                     <button type="button" class="eye-toggle" onclick="toggleEye(this, 'admin_pass')"
-                        aria-label="Pokaż hasło">
+                        aria-label="<?= $t('Pokaż hasło', 'Show password') ?>">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -751,27 +769,27 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
                     <div class="strength-bar-fill" id="strengthFill"></div>
                 </div>
                 <div class="strength-text" id="strengthText" style="color:var(--text-muted)"></div>
-                <div class="input-error" id="err-pass">Hasło musi mieć minimum 8 znaków.</div>
+                <div class="input-error" id="err-pass"><?= $t('Hasło musi mieć minimum 8 znaków.', 'Password must be at least 8 characters.') ?></div>
             </div>
 
             <div class="form-group">
-                <label>SteamID (wymagane)</label>
+                <label><?= $t('SteamID (wymagane)', 'SteamID (required)') ?></label>
                 <input type="text" class="form-control mono" id="admin_steam" placeholder="STEAM_0:1:12345678"
                     autocomplete="off" oninput="validateStep3()">
-                <div class="input-error" id="err-steam">Format: STEAM_X:Y:ZZZZZZZZ</div>
+                <div class="input-error" id="err-steam"><?= $t('Format: STEAM_X:Y:ZZZZZZZZ', 'Format: STEAM_X:Y:ZZZZZZZZ') ?></div>
             </div>
 
             <div class="form-group">
-                <label>E-mail (opcjonalnie)</label>
+                <label><?= $t('E-mail (opcjonalnie)', 'E-mail (optional)') ?></label>
                 <input type="email" class="form-control" id="admin_email" placeholder="admin@example.com"
                     autocomplete="off" oninput="validateStep3()">
-                <div class="input-error" id="err-email">Nieprawidłowy format e-mail.</div>
+                <div class="input-error" id="err-email"><?= $t('Nieprawidłowy format e-mail.', 'Invalid e-mail format.') ?></div>
             </div>
 
             <div class="btn-row">
-                <button class="btn btn-ghost" onclick="goTo(2)">← Wstecz</button>
-                <button class="btn btn-primary" id="btnInstall" disabled onclick="runInstall()">🚀 Zainstaluj
-                    System</button>
+                <button class="btn btn-ghost" onclick="goTo(2)"><?= $t('← Wstecz', '← Back') ?></button>
+                <button class="btn btn-primary" id="btnInstall" disabled onclick="runInstall()">🚀 <?= $t('Zainstaluj System', 'Install System') ?>
+                </button>
             </div>
         </div>
 
@@ -785,15 +803,15 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
                         <polyline points="22 4 12 14.01 9 11.01" />
                     </svg>
                 </div>
-                <h2>Instalacja Zakończona!</h2>
+                <h2><?= $t('Instalacja Zakończona!', 'Installation Complete!') ?></h2>
                 <p class="subtitle" style="margin-bottom:8px">
-                    AMXBans 2026 Premium został pomyślnie zainstalowany.
+                    <?= $t('AMXBans 2026 Premium został pomyślnie zainstalowany.', 'AMXBans 2026 Premium has been successfully installed.') ?>
                 </p>
                 <p style="color:var(--danger); font-weight:600; font-size:13px; margin-bottom:28px">
-                    ⚠ Ze względów bezpieczeństwa — usuń folder <code>/install/</code> z serwera.
+                    ⚠ <?= $t('Ze względów bezpieczeństwa — usuń folder <code>/install/</code> z serwera.', 'For security reasons — remove the <code>/install/</code> folder from your server.') ?>
                 </p>
                 <button class="btn btn-primary" style="width:100%" onclick="location.href='../index.php'">
-                    Przejdź do panelu →
+                    <?= $t('Przejdź do panelu →', 'Go to panel →') ?>
                 </button>
             </div>
         </div>
@@ -828,7 +846,7 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
             const btnNext = document.getElementById('btnNext2');
 
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner"></span>Sprawdzanie...';
+            btn.innerHTML = '<span class="spinner"></span><?= $t('Sprawdzanie...', 'Checking...') ?>';
             status.className = 'status';
             status.style.display = 'none';
 
@@ -837,6 +855,7 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
                 db_name: document.getElementById('db_name').value.trim(),
                 db_user: document.getElementById('db_user').value.trim(),
                 db_pass: document.getElementById('db_pass').value,
+                lang: '<?= $lang ?>'
             };
 
             try {
@@ -863,13 +882,13 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
                 }
             } catch (e) {
                 status.className = 'status err';
-                status.textContent = '✗ Błąd sieci — sprawdź adres serwera.';
+                status.textContent = '✗ <?= $t('Błąd sieci — sprawdź adres serwera.', 'Network error — check server address.') ?>';
                 btnNext.disabled = true;
                 state.dbOk = false;
             }
 
             btn.disabled = false;
-            btn.innerHTML = '🔌 Testuj połączenie';
+            btn.innerHTML = '🔌 <?= $t('Testuj połączenie', 'Test Connection') ?>';
         }
 
         // ─── Step 3 Live Validation ───
@@ -953,11 +972,11 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
 
             const levels = [
                 { w: '0%', c: 'var(--glass-border)', t: '', tc: 'var(--text-muted)' },
-                { w: '20%', c: 'var(--danger)', t: 'Bardzo słabe', tc: 'var(--danger)' },
-                { w: '40%', c: '#F97316', t: 'Słabe', tc: '#F97316' },
-                { w: '60%', c: 'var(--warning)', t: 'Średnie', tc: 'var(--warning)' },
-                { w: '80%', c: '#84CC16', t: 'Silne', tc: '#84CC16' },
-                { w: '100%', c: 'var(--success)', t: 'Bardzo silne', tc: 'var(--success)' },
+                { w: '20%', c: 'var(--danger)', t: '<?= $t('Bardzo słabe', 'Very weak') ?>', tc: 'var(--danger)' },
+                { w: '40%', c: '#F97316', t: '<?= $t('Słabe', 'Weak') ?>', tc: '#F97316' },
+                { w: '60%', c: 'var(--warning)', t: '<?= $t('Średnie', 'Medium') ?>', tc: 'var(--warning)' },
+                { w: '80%', c: '#84CC16', t: '<?= $t('Silne', 'Strong') ?>', tc: '#84CC16' },
+                { w: '100%', c: 'var(--success)', t: '<?= $t('Bardzo silne', 'Very strong') ?>', tc: 'var(--success)' },
             ];
             const l = levels[score];
             fill.style.width = l.w;
@@ -978,7 +997,7 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
         async function runInstall() {
             const btn = document.getElementById('btnInstall');
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner"></span>Instalowanie...';
+            btn.innerHTML = '<span class="spinner"></span><?= $t('Instalowanie...', 'Installing...') ?>';
 
             const payload = {
                 db_host: document.getElementById('db_host').value.trim(),
@@ -990,6 +1009,7 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
                 admin_pass: document.getElementById('admin_pass').value,
                 admin_steam: document.getElementById('admin_steam').value.trim(),
                 admin_email: document.getElementById('admin_email').value.trim(),
+                lang: '<?= $lang ?>'
             };
 
             try {
@@ -1003,16 +1023,16 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
                 if (data.success) {
                     goTo(4);
                 } else {
-                    btn.innerHTML = '🚀 Zainstaluj System';
+                    btn.innerHTML = '🚀 <?= $t('Zainstaluj System', 'Install System') ?>';
                     btn.disabled = false;
                     btn.classList.add('shake');
                     setTimeout(() => btn.classList.remove('shake'), 400);
-                    alert('Błąd instalacji: ' + data.message);
+                    alert('<?= $t('Błąd instalacji: ', 'Installation error: ') ?>' + data.message);
                 }
             } catch (e) {
-                btn.innerHTML = '🚀 Zainstaluj System';
+                btn.innerHTML = '🚀 <?= $t('Zainstaluj System', 'Install System') ?>';
                 btn.disabled = false;
-                alert('Błąd sieci — sprawdź połączenie z serwerem.');
+                alert('<?= $t('Błąd sieci — sprawdź połączenie z serwerem.', 'Network error — check server connection.') ?>');
             }
         }
     </script>

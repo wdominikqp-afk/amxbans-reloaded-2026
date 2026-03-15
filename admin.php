@@ -1,6 +1,5 @@
 <?php
-
-ini_set("display_errors", 1);
+// removed debug flag
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE & ~E_WARNING);
 
 session_start();
@@ -30,22 +29,22 @@ $smarty = new dynamicPage;
 
 //modul page loader
 if (isset($_GET["modul"])) {
-  $modul = basename($_GET["modul"]);
+  $modul = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET["modul"]);
 } else {
-  $modul = basename("");
+  $modul = "";
 }
 
 $modul_exists = "";
-if (isset($_GET["modul"]) && file_exists("include/modules/modul_" . $modul . ".php")) {
+if (!empty($modul) && file_exists("include/modules/modul_" . $modul . ".php")) {
   include("include/modules/modul_" . $modul . ".php");
   $modul_exists = 1;
 
 }
 //admin page loader
 if (isset($_GET["site"])) {
-  $site = basename($_GET["site"]);
+  $site = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET["site"]);
 } else {
-  $site = basename("");
+  $site = "";
 }
 if (!$modul_exists) {
   if (isset($_GET["site"]) && file_exists("include/admin/admin_" . $site . ".php")) {

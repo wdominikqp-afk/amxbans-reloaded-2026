@@ -12,13 +12,15 @@ header('X-Content-Type-Options: nosniff');
 // Block if already installed
 if (file_exists(dirname(__DIR__, 2) . '/install.lock')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'System jest już zainstalowany.']);
+    $isEn = (isset($_GET['lang']) && $_GET['lang'] === 'en');
+    $msg = $isEn ? 'System is already installed.' : 'System jest już zainstalowany.';
+    echo json_encode(['success' => false, 'message' => $msg]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Metoda niedozwolona.']);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed / Metoda niedozwolona.']);
     exit;
 }
 
@@ -26,9 +28,12 @@ $input = json_decode(file_get_contents('php://input'), true);
 
 if (!$input) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Nieprawidłowe dane wejściowe.']);
+    echo json_encode(['success' => false, 'message' => 'Invalid input data / Nieprawidłowe dane wejściowe.']);
     exit;
 }
+
+$lang = trim((string) ($input['lang'] ?? 'pl'));
+$isEn = ($lang === 'en');
 
 // ─── Validate all fields ───
 $dbHost = trim((string) ($input['db_host'] ?? ''));
@@ -45,22 +50,22 @@ $adminEmail = trim((string) ($input['admin_email'] ?? ''));
 // Server-side validation (never trust frontend)
 $errors = [];
 if (empty($dbHost))
-    $errors[] = 'Host bazy danych jest wymagany.';
+    $errors[] = $isEn ? 'Database host is required.' : 'Host bazy danych jest wymagany.';
 if (empty($dbName))
-    $errors[] = 'Nazwa bazy danych jest wymagana.';
+    $errors[] = $isEn ? 'Database name is required.' : 'Nazwa bazy danych jest wymagana.';
 if (empty($dbUser))
-    $errors[] = 'Użytkownik bazy danych jest wymagany.';
+    $errors[] = $isEn ? 'Database user is required.' : 'Użytkownik bazy danych jest wymagany.';
 if (empty($dbPrefix))
-    $errors[] = 'Prefix tabel jest wymagany.';
+    $errors[] = $isEn ? 'Table prefix is required.' : 'Prefix tabel jest wymagany.';
 
 if (empty($adminLogin) || strlen($adminLogin) < 3)
-    $errors[] = 'Login admina musi mieć min. 3 znaki.';
+    $errors[] = $isEn ? 'Admin login must have min. 3 chars.' : 'Login admina musi mieć min. 3 znaki.';
 if (strlen($adminPass) < 8)
-    $errors[] = 'Hasło admina musi mieć min. 8 znaków.';
+    $errors[] = $isEn ? 'Admin password must have min. 8 chars.' : 'Hasło admina musi mieć min. 8 znaków.';
 if (!preg_match('/^STEAM_[0-5]:[01]:\d{1,10}$/', $adminSteam))
-    $errors[] = 'Nieprawidłowy format SteamID (oczekiwano STEAM_X:Y:Z).';
+    $errors[] = $isEn ? 'Invalid SteamID format.' : 'Nieprawidłowy format SteamID (oczekiwano STEAM_X:Y:Z).';
 if (!empty($adminEmail) && !filter_var($adminEmail, FILTER_VALIDATE_EMAIL))
-    $errors[] = 'Nieprawidłowy format e-mail.';
+    $errors[] = $isEn ? 'Invalid e-mail format.' : 'Nieprawidłowy format e-mail.';
 
 if (!empty($errors)) {
     http_response_code(400);
@@ -78,7 +83,8 @@ try {
     ]);
 } catch (PDOException $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Nie udało się połączyć z bazą danych.']);
+    $msg = $isEn ? 'Failed to connect to the database.' : 'Nie udało się połączyć z bazą danych.';
+    echo json_encode(['success' => false, 'message' => $msg]);
     exit;
 }
 
@@ -158,8 +164,9 @@ try {
     $pdo->exec("INSERT IGNORE INTO `{$dbPrefix}_modulconfig` (`menuname`, `name`, `index`, `activ`) VALUES ('_MENUIMPORTEXPORT', 'iexport', '', 1)");
 
     // Demo ban (can be deleted from admin panel)
-    $pdo->exec("INSERT IGNORE INTO `{$dbPrefix}_bans` (`player_id`, `player_ip`, `player_nick`, `admin_id`, `admin_ip`, `admin_nick`, `ban_type`, `ban_reason`, `ban_created`, `ban_length`, `server_name`, `server_ip`, `expired`, `ban_kicks`, `mod`) VALUES
-        ('STEAM_0:1:12345678', '192.168.1.100', 'Demo Player', 'STEAM_0:0:00000000', '127.0.0.1', 'AMXBans System', 'S', '[DEMO] Ten ban jest przykładowy — możesz go usunąć z panelu admina', UNIX_TIMESTAMP(), 60, 'Demo Server', '127.0.0.1:27015', 0, 0, 'cstrike')");
+    $demoReason = $isEn ? '[DEMO] This ban is an example - you can delete it from the admin panel' : '[DEMO] Ten ban jest przykładowy — możesz go usunąć z panelu admina';
+    $pdo->exec("INSERT IGNORE INTO `{$dbPrefix}_bans` (`player_id`, `player_ip`, `player_nick`, `admin_id`, `admin_ip`, `admin_nick`, `ban_type`, `ban_reason`, `ban_created`, `ban_length`, `server_name`, `server_ip`, `expired`, `ban_kicks`) VALUES
+        ('STEAM_0:1:12345678', '192.168.1.100', 'Demo Player', 'STEAM_0:0:00000000', '127.0.0.1', 'AMXBans System', 'S', '{$demoReason}', UNIX_TIMESTAMP(), 60, 'Demo Server', '127.0.0.1:27015', 0, 0)");
 
     // Demo AMX admin entry (for the head admin)
     $stmt = $pdo->prepare("INSERT IGNORE INTO `{$dbPrefix}_amxadmins` (`username`, `password`, `access`, `flags`, `steamid`, `nickname`, `icq`, `aession`, `expired`, `days`, `created`) VALUES (:nick, '', 'abcdefghijklmnopqrstu', 'ce', :steam, :nick2, '', 0, 0, 0, UNIX_TIMESTAMP())");
@@ -193,7 +200,7 @@ try {
     $configPath = dirname(__DIR__, 2) . '/include/db.config.inc.php';
     if (file_put_contents($configPath, $configContent) === false) {
         // Non-fatal — we can still continue
-        $configWarning = 'Nie udało się zapisać pliku konfiguracyjnego. Utwórz go ręcznie.';
+        $configWarning = $isEn ? 'Failed to save config file. Create it manually.' : 'Nie udało się zapisać pliku konfiguracyjnego. Utwórz go ręcznie.';
     }
 
     // ─── Create install.lock ───
@@ -201,7 +208,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'AMXBans 2026 Premium został pomyślnie zainstalowany!',
+        'message' => $isEn ? 'AMXBans 2026 Premium has been successfully installed!' : 'AMXBans 2026 Premium został pomyślnie zainstalowany!',
         'warning' => $configWarning ?? null,
     ]);
 
@@ -210,5 +217,6 @@ try {
         $pdo->rollBack();
     }
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Błąd podczas tworzenia tabel: ' . $e->getMessage()]);
+    $msg = $isEn ? 'Error creating tables: ' : 'Błąd podczas tworzenia tabel: ';
+    echo json_encode(['success' => false, 'message' => $msg . $e->getMessage()]);
 }

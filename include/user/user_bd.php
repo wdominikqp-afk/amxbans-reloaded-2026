@@ -234,6 +234,18 @@ if (isset($_POST["add_demo"]) && isset($_FILES['filename']['tmp_name'])) {
       $error[] = "_FILENOFILE";
   } elseif (!in_array($file_type, $types)) {
       $error[] = "_FILETYPENOTALLOWED";
+  } else {
+      // Security: Validate actual content MIME type
+      $finfo = finfo_open(FILEINFO_MIME_TYPE);
+      $mime = @finfo_file($finfo, $_FILES['filename']['tmp_name']);
+      finfo_close($finfo);
+      
+      $blocked_mimes = ['text/x-php', 'text/php', 'application/x-php', 'application/php', 'application/x-httpd-php', 'application/x-httpd-php-source'];
+      $blocked_extensions = ['php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar', 'inc', 'shtml', 'aspx', 'jsp', 'cgi', 'sh', 'bash', 'exe'];
+      
+      if (in_array(strtolower($mime), $blocked_mimes) || in_array($file_type, $blocked_extensions)) {
+          $error[] = "_FILETYPENOTALLOWED";
+      }
   }
 
   if ($_FILES['filename']['size'] >= ($config->max_file_size * 1024 * 1024)) {

@@ -13,7 +13,7 @@ function getPDO()
       $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
       $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
     } catch (PDOException $e) {
-      die("Database connection failed: " . $e->getMessage());
+      die("Database connection failed.");
     }
   }
   return $pdo;
@@ -560,28 +560,29 @@ function sql_get_ban_details_motd_exp(string $steamid, int &$count): array
   $stmt = $pdo->prepare($query);
   $stmt->execute(['steamid' => $steamid]);
 
-  $ban_rows = [];
-  $count = 0;
+    $ban_rows = [];
+    $count = 0;
+    $show_admin = $config->show_admin ?? 0;
 
-  while ($ban_row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $ban_row['ban_created'] += ($ban_row['timezone_fixx'] * 3600);
-    $ban_row['ban_end'] = $ban_row['ban_created'] + ($ban_row['ban_length'] * 60);
+    while ($ban_row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $ban_row['ban_created'] += ($ban_row['timezone_fixx'] * 3600);
+        $ban_row['ban_end'] = $ban_row['ban_created'] + ($ban_row['ban_length'] * 60);
 
-    if ($ban_row['server_ip'] !== "website") {
-      if (($show_admin ?? 0) == 0 && $ban_row['nickname'] !== "") {
-        $ban_row['admin_nick'] = $ban_row['nickname'];
-      }
+        if ($ban_row['server_ip'] !== "website") {
+            if ($show_admin == 0 && $ban_row['nickname'] !== "") {
+                $ban_row['admin_nick'] = $ban_row['nickname'];
+            }
+        }
+
+        $ban_row['player_nick'] = html_safe($ban_row['player_nick']);
+        $ban_row['admin_nick'] = html_safe($ban_row['admin_nick']);
+        $ban_row['server_name'] = html_safe($ban_row['server_name']);
+
+        $ban_rows[] = $ban_row;
+        $count++;
     }
 
-    $ban_row['player_nick'] = html_safe($ban_row['player_nick']);
-    $ban_row['admin_nick'] = html_safe($ban_row['admin_nick']);
-    $ban_row['server_name'] = html_safe($ban_row['server_name']);
-
-    $ban_rows[] = $ban_row;
-    $count++;
-  }
-
-  return $ban_rows;
+    return $ban_rows;
 }
 
 function sql_get_comments_count(?int $bid = null): int

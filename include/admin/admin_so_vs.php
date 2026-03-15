@@ -41,8 +41,7 @@ try {
     $smarty->assign("server_count", $server_count);
     $smarty->assign("version_server", $version_server);
 
-} catch (PDOException $e) {
-    $error[] = "_DB_CONNECT_ERROR: " . $e->getMessage();
+    $error[] = "_DB_CONNECT_ERROR";
 }
 
 // get version from origin database
@@ -61,8 +60,7 @@ try {
     $version_plugin = $stmt->fetch(PDO::FETCH_ASSOC);
     $smarty->assign("version_db_plugin", $version_plugin);
 
-} catch (PDOException $e) {
-    $error[] = "_UPD_CONNECT_ERROR: " . $e->getMessage();
+    $error[] = "_UPD_CONNECT_ERROR";
 }
 
 $smarty->assign("error", $error);

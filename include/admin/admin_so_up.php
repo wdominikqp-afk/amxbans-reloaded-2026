@@ -42,8 +42,7 @@ try {
         );
         $smarty->assign("version_db_web", $version_info);
     }
-} catch (PDOException $e) {
-    $error[] = "_UPD_CONNECT_ERROR: " . $e->getMessage();
+    $error[] = "_UPD_CONNECT_ERROR";
 }
 
 $smarty->assign("error", $error);
