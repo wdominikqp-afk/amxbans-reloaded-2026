@@ -87,7 +87,7 @@ if ((isset($_POST["rconcommand"]) || isset($_POST["rconuserstart_$sid"])) && $si
 
     // check if user define custom rcon command
     if (isset($_POST["rconuserstart_$sid"])) {
-        $command = sql_safe(trim($_POST["rconuser"]));
+        $command = trim($_POST["rconuser"]);
     }
 
     // check if command is not disabled

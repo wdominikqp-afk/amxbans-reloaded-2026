@@ -742,6 +742,7 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
         <!-- ═══ STEP 3: Head Admin ═══ -->
         <div class="step" id="step-3">
             <h2><?= $t('Konto Head Admina', 'Head Admin Account') ?></h2>
+            <div class="status err" id="installStatus" style="display:none; margin-bottom: 20px;"></div>
             <p class="subtitle"><?= $t('Utwórz główne konto zarządzające systemem.', 'Create the main system management account.') ?></p>
 
             <div class="form-group">
@@ -1027,12 +1028,16 @@ $allRequirementsMet = $phpOk && $pdoOk && $writableConfig;
                     btn.disabled = false;
                     btn.classList.add('shake');
                     setTimeout(() => btn.classList.remove('shake'), 400);
-                    alert('<?= $t('Błąd instalacji: ', 'Installation error: ') ?>' + data.message);
+                    const status = document.getElementById('installStatus');
+                    status.style.display = 'block';
+                    status.textContent = '<?= $t('Błąd instalacji: ', 'Installation error: ') ?>' + data.message;
                 }
             } catch (e) {
                 btn.innerHTML = '🚀 <?= $t('Zainstaluj System', 'Install System') ?>';
                 btn.disabled = false;
-                alert('<?= $t('Błąd sieci — sprawdź połączenie z serwerem.', 'Network error — check server connection.') ?>');
+                const status = document.getElementById('installStatus');
+                status.style.display = 'block';
+                status.textContent = '<?= $t('Błąd sieci — sprawdź połączenie z serwerem.', 'Network error — check server connection.') ?>';
             }
         }
     </script>

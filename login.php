@@ -12,13 +12,9 @@ require_once("include/functions.inc.php");
 $max_trys = 3;  // Max tries before user is blocked
 $max_trys_block = 10;  // Minutes to block login after max tries wrong logins
 
-// Connect to the database using PDO
-try {
-    $pdo = new PDO("mysql:host=" . $config->db_host . ";dbname=" . $config->db_db, $config->db_user, $config->db_pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Database connection failed.");
-}
+// Create a new PDO connection securely
+require_once("include/sql.inc.php");
+$pdo = getPDO();
 
 if (isset($_POST["action"])) {
     $uname = htmlspecialchars(strip_tags(trim($_POST["user"] ?? '')), ENT_QUOTES, 'UTF-8');
@@ -72,7 +68,7 @@ if (isset($_POST["action"])) {
                     $_SESSION["email"] = $user['email'];
                     $_SESSION["level"] = $user['level'];
                     $_SESSION["sid"] = session_id();
-                    $_SESSION["loggedin"] = "true";
+                    $_SESSION["loggedin"] = true;
 
                     // Fetch permissions for the user level
                     $stmt = $pdo->prepare("SELECT * FROM `" . $config->db_prefix . "_levels` WHERE level = :level LIMIT 1");

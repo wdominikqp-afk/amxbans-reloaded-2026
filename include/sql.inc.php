@@ -832,14 +832,15 @@ function sql_get_search_reasons(): array
   return $reasons;
 }
 
-function sql_get_search_bans(string $search, bool $active = true, int &$count = 0): array
+function sql_get_search_bans(string $search, array $params = [], bool $active = true, int &$count = 0): array
 {
   global $config;
   $pdo = getPDO();
 
   $query = "SELECT * FROM `{$config->db_prefix}_bans` WHERE {$search} AND `expired` = :expired ORDER BY `ban_created` DESC";
   $stmt = $pdo->prepare($query);
-  $stmt->execute(['expired' => $active ? 0 : 1]);
+  $params['expired'] = $active ? 0 : 1;
+  $stmt->execute($params);
 
   $ban_list = [];
   while ($result = $stmt->fetch(PDO::FETCH_OBJ)) {

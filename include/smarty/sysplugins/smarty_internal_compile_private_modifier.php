@@ -82,7 +82,12 @@ class Smarty_Internal_Compile_Private_Modifier extends Smarty_Internal_CompileBa
                                 $compiler->smarty->security_policy->isTrustedModifier($modifier, $compiler)
                             ) {
                                 $plugin = 'smarty_modifiercompiler_' . $modifier;
-                                $output = $plugin($single_modifier, $compiler);
+                                if (function_exists($plugin)) {
+                                    $output = $plugin($single_modifier, $compiler);
+                                } else {
+                                    $compiler->known_modifier_type[ $modifier ] = 4;
+                                    break 2;
+                                }
                             }
                             $compiler->known_modifier_type[ $modifier ] = $type;
                             break 2;

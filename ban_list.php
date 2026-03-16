@@ -1,7 +1,7 @@
 <?php
 session_start();
-ini_set("display_errors", 1);
-
+ini_set("display_errors", 0);
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE & ~E_WARNING);
 // Include necessary files
 require_once("include/config.inc.php");
 require_once("include/access.inc.php");

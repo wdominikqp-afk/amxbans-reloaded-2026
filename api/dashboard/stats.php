@@ -6,8 +6,8 @@
  */
 declare(strict_types=1);
 
-require_once('include/config.inc.php');
-require_once('include/access.inc.php');
+require_once(dirname(__DIR__, 2) . '/include/config.inc.php');
+require_once(dirname(__DIR__, 2) . '/include/access.inc.php');
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');

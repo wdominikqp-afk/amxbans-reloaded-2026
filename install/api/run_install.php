@@ -169,7 +169,7 @@ try {
         ('STEAM_0:1:12345678', '192.168.1.100', 'Demo Player', 'STEAM_0:0:00000000', '127.0.0.1', 'AMXBans System', 'S', '{$demoReason}', UNIX_TIMESTAMP(), 60, 'Demo Server', '127.0.0.1:27015', 0, 0)");
 
     // Demo AMX admin entry (for the head admin)
-    $stmt = $pdo->prepare("INSERT IGNORE INTO `{$dbPrefix}_amxadmins` (`username`, `password`, `access`, `flags`, `steamid`, `nickname`, `icq`, `aession`, `expired`, `days`, `created`) VALUES (:nick, '', 'abcdefghijklmnopqrstu', 'ce', :steam, :nick2, '', 0, 0, 0, UNIX_TIMESTAMP())");
+    $stmt = $pdo->prepare("INSERT IGNORE INTO `{$dbPrefix}_amxadmins` (`username`, `password`, `access`, `flags`, `steamid`, `nickname`, `icq`, `ashow`, `expired`, `days`, `created`) VALUES (:nick, '', 'abcdefghijklmnopqrstu', 'ce', :steam, :nick2, '', 0, 0, 0, UNIX_TIMESTAMP())");
     $stmt->execute([
         'nick' => $adminLogin,
         'steam' => $adminSteam,

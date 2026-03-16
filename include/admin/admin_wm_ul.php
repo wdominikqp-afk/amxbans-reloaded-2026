@@ -25,16 +25,11 @@ if (empty($_SESSION['csrf_token'])) {
 // Secure handling of POST data
 function get_post($key, $default = null)
 {
-    return isset($_POST[$key]) ? htmlspecialchars(trim($_POST[$key]), ENT_QUOTES, 'UTF-8') : $default;
+    // Fix: Return early if the key doesn't exist. Don't encode here yet to prevent double encoding.
+    return isset($_POST[$key]) ? trim($_POST[$key]) : $default;
 }
 
-// Create a PDO connection
-try {
-    $pdo = new PDO("mysql:host=" . $config->db_host . ";dbname=" . $config->db_db, $config->db_user, $config->db_pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Database connection failed.");
-}
+    $pdo = getPDO();
 
 // Check if a level ID is provided
 $lid = isset($_POST["lid"]) && is_numeric($_POST["lid"]) ? (int) $_POST["lid"] : "";

@@ -22,7 +22,7 @@
 
 
 @session_start();
-
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE & ~E_WARNING);
 //check for existing config file
 if(!file_exists("include/db.config.inc.php")) {
   header("Location: setup.php");

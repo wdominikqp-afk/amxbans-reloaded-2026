@@ -29,7 +29,7 @@ Complete frontend rebuild into an enterprise-grade, dual-layout system.
 - Badge system (danger, success, warning, info, accent, muted)
 - Stat cards with trend indicators
 - Search bar component
-- AI wand button for text templates
+
 - Pagination component
 - Empty state component
 
@@ -55,7 +55,7 @@ Complete frontend rebuild into an enterprise-grade, dual-layout system.
 - Smarty `escape:'htmlall'` on all user-generated output in templates
 - Dedicated API endpoint files — no God Object pattern
   - `api/dashboard/stats.php` — JSON stats (CSRF-protected)
-  - `api/ai/suggest.php` — AI text templates (admin-only, CSRF-protected)
+
 
 ### 🚀 Installer
 

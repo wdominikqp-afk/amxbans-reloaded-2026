@@ -23,7 +23,7 @@ if (isset($_COOKIE[$config->cookie])) {
 }
 
 // Clear logcode from the database for the logged-in user
-if (isset($_SESSION["uid"])) {
+if (isset($_SESSION["uid"]) && $_SESSION['loggedin'] === true) {
     $stmt = $pdo->prepare("UPDATE `" . $config->db_prefix . "_webadmins` SET `logcode` = NULL WHERE `id` = :uid");
     $stmt->execute(['uid' => (int) $_SESSION["uid"]]);
 }
